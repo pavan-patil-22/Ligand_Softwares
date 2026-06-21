@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Plus, Briefcase, Edit3, Trash2, AlertCircle } from "lucide-react";
 
-const CAREERS_API_URL = "https://ligand-softwares-328p.onrender.com/api/careers";
+const CAREERS_API_URL = "https://ligand-softwares-ckp8.onrender.com/api/careers";
 
 export default function ManageCareers() {
   const [careers, setCareers] = useState([]);

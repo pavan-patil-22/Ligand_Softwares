@@ -83,7 +83,7 @@ function AppContent() {
     const checkServer = async () => {
       try {
         const response = await axios.get(
-          `https://ligand-softwares-328p.onrender.com/api/health`
+          `https://ligand-softwares-ckp8.onrender.com/api/health`
         );
 
         if (response.data === "ok") {
@@ -99,7 +99,7 @@ function AppContent() {
   useEffect(() => {
     const fetchCoursesList = async () => {
       try {
-        const response = await fetch("https://ligand-softwares-328p.onrender.com/api/courses");
+        const response = await fetch("https://ligand-softwares-ckp8.onrender.com/api/courses");
         const data = await response.json();
         if (response.ok && data.courses && data.courses.length > 0) {
           setCoursesList(data.courses);
@@ -207,7 +207,7 @@ function AppContent() {
       reader.onloadend = async () => {
         const base64Resume = reader.result;
 
-        const response = await fetch("https://ligand-softwares-328p.onrender.com/api/applications", {
+        const response = await fetch("https://ligand-softwares-ckp8.onrender.com/api/applications", {
           method: "POST",
           headers: {
             "Content-Type": "application/json"

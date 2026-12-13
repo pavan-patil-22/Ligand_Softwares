@@ -36,6 +36,18 @@ const DEFAULT_SERVICES = [
     title: "Web Development",
     description: "Modern, responsive websites and progressive web applications engineered with optimal performance and SEO practices.",
     icon: "Globe"
+  },
+  {
+    number: "07",
+    title: "IT Staffing",
+    description: "Permanent Staffing, Contract Staffing, Contract-to-Hire",
+    icon: "Users"
+  },
+  {
+    number: "08",
+    title: "Specialized Staffing",
+    description: "Technical Specialists, Project-Based Staffing, Executive Search",
+    icon: "UserCheck"
   }
 ];
 

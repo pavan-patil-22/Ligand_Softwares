@@ -1,16 +1,13 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
-import { Plus, X, Edit3, Trash2, AlertCircle, Code } from "lucide-react";
-import * as Icons from "lucide-react";
+import { Plus, X, Edit3, Trash2, AlertCircle } from "lucide-react";
+import DynamicIcon, {
+  ALL_LUCIDE_ICON_NAMES,
+  isImageIconUrl,
+  resolveIcon
+} from "../../components/DynamicIcon";
 
 const SERVICES_API_URL = "https://ligand-softwares-ckp8.onrender.com/api/services";
-
-// Dynamic Icon Component
-const DynamicIcon = ({ name, className }) => {
-  const IconComponent = Icons[name];
-  if (!IconComponent) return <Code className={className} />;
-  return <IconComponent className={className} />;
-};
 
 const POPULAR_ICONS = [
   "Cloud",
@@ -28,7 +25,19 @@ const POPULAR_ICONS = [
   "Activity",
   "BookOpen",
   "Briefcase",
-  "Award"
+  "Award",
+  "Users",
+  "UserCheck",
+  "BrainCircuit",
+  "Server",
+  "Laptop",
+  "Wrench",
+  "Rocket",
+  "BarChart3",
+  "Settings",
+  "Target",
+  "Search",
+  "Sparkles"
 ];
 
 export default function ManageServices() {
@@ -111,12 +120,32 @@ export default function ManageServices() {
     }
   };
 
+  const activeIconValue = customIcon.trim() || serviceIcon;
+  const resolvedCustom = customIcon.trim() ? resolveIcon(customIcon) : null;
+  const isCustomImage = isImageIconUrl(customIcon);
+  const customIconMatched = !customIcon.trim() || Boolean(resolvedCustom) || isCustomImage;
+
+  const iconSuggestions = useMemo(() => {
+    const query = customIcon.trim().replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
+    if (!query || isImageIconUrl(customIcon)) return [];
+    return ALL_LUCIDE_ICON_NAMES.filter((iconName) =>
+      iconName.toLowerCase().includes(query)
+    ).slice(0, 8);
+  }, [customIcon]);
+
   const handleSaveService = async (e) => {
     e.preventDefault();
-    const finalIcon = customIcon.trim() || serviceIcon;
+    const rawIcon = customIcon.trim() || serviceIcon;
+    const resolved = isImageIconUrl(rawIcon) ? null : resolveIcon(rawIcon);
+    const finalIcon = resolved ? resolved.name : rawIcon.trim();
 
-    if (!serviceNumber.trim() || !serviceTitle.trim() || !serviceDescription.trim() || !finalIcon.trim()) {
+    if (!serviceNumber.trim() || !serviceTitle.trim() || !serviceDescription.trim() || !finalIcon) {
       alert("Please fill in all required fields.");
+      return;
+    }
+
+    if (customIcon.trim() && !resolved && !isImageIconUrl(rawIcon)) {
+      alert(`Icon "${customIcon.trim()}" was not found in Lucide icons. Please pick a valid icon name from suggestions or paste an image URL.`);
       return;
     }
 
@@ -231,12 +260,15 @@ export default function ManageServices() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
+              <div className="sm:col-span-5">
                 <label className="text-xs font-mono text-slate-400 block mb-1 uppercase">Select Popular Icon</label>
                 <select
                   value={serviceIcon}
-                  onChange={(e) => setServiceIcon(e.target.value)}
+                  onChange={(e) => {
+                    setServiceIcon(e.target.value);
+                    setCustomIcon("");
+                  }}
                   className="glass-input w-full px-4 py-2.5 rounded-xl text-sm bg-dark-800"
                 >
                   {POPULAR_ICONS.map((ico) => (
@@ -246,24 +278,67 @@ export default function ManageServices() {
                   ))}
                 </select>
               </div>
-              <div>
-                <label className="text-xs font-mono text-slate-400 block mb-1 uppercase">Or Custom Lucide Icon Name</label>
+              <div className="sm:col-span-5">
+                <label className="text-xs font-mono text-slate-400 block mb-1 uppercase">
+                  Or Custom Lucide Icon / URL
+                </label>
                 <input
                   type="text"
-                  placeholder="e.g., BrainCircuit"
+                  placeholder="e.g., BrainCircuit, user-check, or https://..."
                   value={customIcon}
                   onChange={(e) => setCustomIcon(e.target.value)}
-                  className="glass-input w-full px-4 py-2.5 rounded-xl text-sm"
+                  className={`glass-input w-full px-4 py-2.5 rounded-xl text-sm ${
+                    customIcon.trim() && !customIconMatched ? "border-amber-500/60" : ""
+                  }`}
                 />
+                {customIcon.trim() && (
+                  <p className={`text-[10px] font-mono mt-1 ${
+                    customIconMatched ? "text-primary-emerald" : "text-amber-400"
+                  }`}>
+                    {isCustomImage
+                      ? "Using custom image URL"
+                      : resolvedCustom
+                      ? `Matched Lucide icon: ${resolvedCustom.name}`
+                      : "Icon not found — pick a suggestion below"}
+                  </p>
+                )}
+              </div>
+              <div className="sm:col-span-2 flex flex-col items-start sm:items-center">
+                <label className="text-xs font-mono text-slate-400 block mb-1 uppercase">Preview</label>
+                <div className="w-11 h-11 rounded-xl bg-gradient-to-r from-primary-violet/15 to-primary-cyan/15 border border-primary-cyan/30 flex items-center justify-center text-primary-cyan">
+                  <DynamicIcon name={activeIconValue} className="w-5 h-5" />
+                </div>
               </div>
             </div>
 
+            {iconSuggestions.length > 0 && !isCustomImage && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                <span className="text-[10px] font-mono text-slate-500 uppercase mr-1">Suggestions:</span>
+                {iconSuggestions.map((suggested) => (
+                  <button
+                    key={suggested}
+                    type="button"
+                    onClick={() => setCustomIcon(suggested)}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-primary-cyan/15 border border-white/10 hover:border-primary-cyan/40 text-[11px] text-slate-300 hover:text-white transition-all cursor-pointer"
+                  >
+                    <DynamicIcon name={suggested} className="w-3.5 h-3.5 text-primary-cyan" />
+                    <span>{suggested}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
             <div>
-              <label className="text-xs font-mono text-slate-400 block mb-1 uppercase">Service Description *</label>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <label className="text-xs font-mono text-slate-400 block uppercase">Service Description *</label>
+                <span className="text-[10px] font-mono text-slate-500">
+                  Tip: Commas or new lines will display on separate lines
+                </span>
+              </div>
               <textarea
                 required
                 rows="4"
-                placeholder="Describe the service offering..."
+                placeholder="e.g., Permanent Staffing, Contract Staffing, Contract-to-Hire"
                 value={serviceDescription}
                 onChange={(e) => setServiceDescription(e.target.value)}
                 className="glass-input w-full px-4 py-2.5 rounded-xl text-sm resize-none"
@@ -321,7 +396,15 @@ export default function ManageServices() {
 
                 <div className="min-w-0">
                   <h4 className="text-sm font-bold text-white mb-1 tracking-wide">{service.title}</h4>
-                  <p className="text-xs text-slate-400 leading-relaxed truncate-2-lines max-w-xl">{service.description}</p>
+                  <div className="text-xs text-slate-400 leading-relaxed max-w-xl space-y-0.5">
+                    {service.description
+                      ?.split(/[\n,]+/)
+                      .map((line) => line.trim())
+                      .filter(Boolean)
+                      .map((line, i) => (
+                        <p key={i}>{line}</p>
+                      ))}
+                  </div>
                 </div>
               </div>
 

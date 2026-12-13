@@ -1,23 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, useMotionValue, useTransform } from 'framer-motion';
-import { ArrowRight, ChevronRight, Zap, Code, Shield, Cpu, Globe, Database, Terminal } from 'lucide-react';
+import { ArrowRight, ChevronRight, Zap, Shield, Cpu, Globe, Database, Terminal } from 'lucide-react';
 import { statsData, whyChooseUsData } from '../data/mockData';
 import StatCounter from '../components/StatCounter';
-import * as Icons from 'lucide-react';
+import DynamicIcon from '../components/DynamicIcon';
 
 // Import subpages for a continuous single-page scrolling layout
 import About from './About';
 import Team from './Team';
 import Gallery from './Gallery';
 import Contact from './Contact';
-
-// Dynamic Icon Renderer
-const DynamicIcon = ({ name, className }) => {
-  const IconComponent = Icons[name];
-  if (!IconComponent) return <Code className={className} />;
-  return <IconComponent className={className} />;
-};
 
 // 3D Tilt-On-Hover Service Card component
 function ServiceCard({ service, idx, onEnquiryClick }) {
@@ -88,9 +81,15 @@ function ServiceCard({ service, idx, onEnquiryClick }) {
           {service.title}
         </h3>
         
-        <p className="text-slate-400 text-xs md:text-sm leading-relaxed mb-6">
-          {service.description}
-        </p>
+        <div className="text-slate-400 text-xs md:text-sm leading-relaxed mb-6 space-y-1">
+          {service.description
+            ?.split(/[\n,]+/)
+            .map((line) => line.trim())
+            .filter(Boolean)
+            .map((line, lineIdx) => (
+              <p key={lineIdx}>{line}</p>
+            ))}
+        </div>
       </div>
 
       {/* Card Bottom: Enquiry CTA */}
